@@ -4,7 +4,7 @@
 
 ---
 
-Minibee is a **text-and-map client** for [Second Life](https://secondlife.com) and compatible OpenSim grids. The interface is plain HTML, CSS, and JavaScript in a WebView; underneath it sits a native **[Rust](https://www.rust-lang.org/)** core built on [Tauri](https://tauri.app/) that speaks the viewer protocol directly.
+Minibee is a **text-and-map client** for [Second Life](https://secondlife.com) and compatible OpenSim grids. The interface is plain HTML, CSS, and TypeScript in a WebView; underneath it sits a native **[Rust](https://www.rust-lang.org/)** core built on [Tauri](https://tauri.app/) that speaks the viewer protocol directly.
 
 It does chat, instant messages, events, search, radar, the world map, land, profiles, the Destination Guide, and teleport. What it does **not** do is render the 3D world.
 
@@ -99,7 +99,7 @@ Two halves, one rule: **the core owns the logic, the view owns the pixels.**
 
 ```
 ┌─────────────────────────────────────────────┐
-│  WebView  ·  HTML / CSS / vanilla JS        │  no frameworks, no build-time magic
+│  WebView  ·  HTML / CSS / TypeScript        │  no frameworks, no bundler
 │  renders state, forwards intent             │
 └───────────────┬─────────────────────────────┘
                 │  Tauri commands  ↓      events  ↑
