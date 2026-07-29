@@ -121,6 +121,8 @@ Two halves, one rule: **the core owns the logic, the view owns the pixels.**
 | [`src-tauri/src/codec/`](https://github.com/PanteraPolnocy/Minibee-Viewer/tree/HEAD/src-tauri/src/codec) | Wire format - message template encoding/decoding and LLSD |
 | [`src-tauri/src/commands.rs`](https://github.com/PanteraPolnocy/Minibee-Viewer/blob/HEAD/src-tauri/src/commands.rs) | Every action the interface can ask the core to perform |
 
+The event payloads the core pushes to the interface are **generated** from the Rust structs that produce them, so the two sides cannot disagree about a payload's shape — a type on the interface side can only ever record what someone believed the core sends.
+
 A useful detail for anyone reading the code: the session router is written as a **pure function**. Incoming messages produce a list of actions - send this, emit that, resolve these names - and a separate layer carries them out. That is why so much of the protocol behaviour can be tested without a network connection anywhere in sight.
 
 ---
