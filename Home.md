@@ -4,7 +4,7 @@
 
 ---
 
-Minibee is a **text-and-map client** for [Second Life](https://secondlife.com) and compatible OpenSim grids. The interface is plain HTML, CSS, and TypeScript in a WebView; underneath it sits a native **[Rust](https://www.rust-lang.org/)** core built on [Tauri](https://tauri.app/) that speaks the viewer protocol directly.
+Minibee is a **text-and-map client** for [Second Life](https://secondlife.com). The interface is plain HTML, CSS, and TypeScript in a WebView; underneath it sits a native **[Rust](https://www.rust-lang.org/)** core built on [Tauri](https://tauri.app/) that speaks the viewer protocol directly.
 
 It does chat, instant messages, events, search, radar, the world map, land, profiles, the Destination Guide, and teleport. What it does **not** do is render the 3D world.
 
@@ -20,7 +20,8 @@ It does chat, instant messages, events, search, radar, the world map, land, prof
 
 | I want to… | Go to |
 |---|---|
-| **Download and run it** | [Latest release](https://github.com/PanteraPolnocy/Minibee-Viewer/releases/latest) |
+| **Download and run it** | [Latest release](https://github.com/PanteraPolnocy/Minibee-Viewer/releases/latest) for Windows, Linux, macOS and Android; on Windows also `winget install Minibee.Viewer` |
+| **Install it on Android from the store** | [Google Play](https://play.google.com/store/apps/details?id=com.pantera.minibee_viewer) - the Play edition (see the FAQ for the one difference); the sideload APK sits on the release page |
 | **Learn what every button does** | [HELP.md - the plain-language user guide](https://github.com/PanteraPolnocy/Minibee-Viewer/blob/HEAD/HELP.md) (also bundled in-app under **Bee → Help**) |
 | **See what it looks like** | [Desktop](https://github.com/PanteraPolnocy/Minibee-Viewer/tree/HEAD/screenshots/Desktop) and [mobile](https://github.com/PanteraPolnocy/Minibee-Viewer/tree/HEAD/screenshots/Mobile) screenshots |
 | **Read the full project overview** | [README.md](https://github.com/PanteraPolnocy/Minibee-Viewer/blob/HEAD/README.md) |
@@ -38,7 +39,7 @@ It does chat, instant messages, events, search, radar, the world map, land, prof
 
 **It is** a lightweight way to be present in Second Life: talk to people, answer your IMs, see who is nearby, look things up, find where you are, read your land, and get somewhere else. It starts fast, stays small, and asks very little of your machine - a laptop with no graphics card to speak of, or a phone, will do.
 
-**It is not** a 3D viewer. There is no world rendering, no avatars on screen, no objects to look at, no walking around - you get from A to B by teleporting. There is no inventory and no attachment management, and no RLV/RLVa restrictions are honoured. Some things that work in a full viewer will be missing or behave differently here.
+**It is not** a 3D viewer. There is no world rendering, no avatars on screen, no objects to look at, no walking around - you get from A to B by teleporting. There is no inventory browser beyond the Landmarks, Scripts and Notecards folders, no attachment management, and no RLV/RLVa restrictions are honoured. Some things that work in a full viewer will be missing or behave differently here.
 
 If you want to *see* Second Life, use a full viewer. If you want to *talk* to Second Life, Minibee is a very small window that opens quickly.
 
@@ -86,8 +87,9 @@ The wire format is the specification. Behaviour is checked against how the proto
 - **It announces itself truthfully.** The login channel identifies Minibee, alongside a version number taken from the build. The same channel and version are shown on the login screen and under **Bee → About**, so what you see is what the grid sees.
 - **Your machine, honestly.** Platform details are the real operating system, not a hardcoded string. The device identifiers the protocol asks for follow the ordinary rules - nothing masked or faked.
 - **Your password is never written to disk.** Auto-reconnect keeps it obfuscated in memory only, until you log out.
-- **OpenSim is supported** where the grid speaks the same protocol, including single-word usernames on grids that expect them.
-- **Updates are opt-in.** Desktop builds check GitHub Releases for a newer version; downloading and installing only ever happens after you confirm.
+- **Two kinds of traffic.** Login and the grid's web services travel over HTTPS. The simulator connection itself - chat, instant messages, positions - is the protocol's UDP channel, which carries no encryption; that is how Second Life works for every viewer.
+- **It stays connected on purpose.** On Android a permanent notification keeps the connection alive while the app is in the background (the system would otherwise freeze it and the simulator would drop the session); it goes away when you really close the viewer.
+- **Updates are opt-in.** Desktop builds check GitHub Releases for a newer version; downloading and installing only ever happens after you confirm. On Android, updates come through Google Play, or by installing a newer APK yourself.
 
 Details, including exactly what leaves your machine and when, are in [PRIVACY.md](https://github.com/PanteraPolnocy/Minibee-Viewer/blob/HEAD/PRIVACY.md).
 
@@ -110,7 +112,7 @@ Two halves, one rule: **the core owns the logic, the view owns the pixels.**
 │  · object tracking  · login                 │
 └───────────────┬─────────────────────────────┘
                 │  UDP + HTTPS
-        Second Life / OpenSim simulator
+           Second Life simulator
 ```
 
 | Where | What lives there |
@@ -142,10 +144,12 @@ npm run tauri dev
 |---|---|
 | Run in development | `npm run tauri dev` |
 | Build locally (no signing key needed) | `npm run build:local` |
+| Android APK (full app) | `npm run build:android` |
+| Android bundle for Google Play (Play edition) | `npm run build:android:play` |
 | Frontend tests | `npm test` |
 | Core tests | `npm run test:rust` |
 
-Installers land under `src-tauri/target/release/`. On Windows the NSIS setup is the friendly option - it brings WebView2 along if the system lacks it. Windows builds are **not code-signed**, so SmartScreen will show its usual "unknown publisher" notice; *More info → Run anyway* gets you past it.
+Installers land under `src-tauri/target/release/`. On Windows the NSIS setup is the friendly option - it brings WebView2 along if the system lacks it. Windows builds are **not code-signed**, so SmartScreen will show its usual "unknown publisher" notice; *More info → Run anyway* gets you past it. The Android builds need the Android SDK and an NDK; the build script checks the NDK release for you.
 
 The [README](https://github.com/PanteraPolnocy/Minibee-Viewer/blob/HEAD/README.md#for-developers) has the fuller developer notes, and [CONTRIBUTING.md](https://github.com/PanteraPolnocy/Minibee-Viewer/blob/HEAD/CONTRIBUTING.md) covers how to send changes back.
 
@@ -155,7 +159,7 @@ The [README](https://github.com/PanteraPolnocy/Minibee-Viewer/blob/HEAD/README.m
 
 1. Open **Bee → About** and press **Copy all**. That puts the version, build, and system details on your clipboard - paste it into the report.
 2. Say what you did, what you expected, and what happened instead. If it involves a place, the region name helps enormously.
-3. If a log would help, start Minibee with `--enablelogfiles` (or set `MINIBEE_ENABLE_LOGFILES=1`) and reproduce the problem. The log is written to your system temp directory under `minibee-viewer/`, is **off by default**, and is truncated fresh on every launch.
+3. If a log would help (desktop only), start Minibee with `--enablelogfiles` (or set `MINIBEE_ENABLE_LOGFILES=1`) and reproduce the problem. The log is written to your system temp directory under `minibee-viewer/`, is **off by default**, starts fresh on every launch, and old files are cleaned up after a few days.
 4. File it on the [issue tracker](https://github.com/PanteraPolnocy/Minibee-Viewer/issues/new/choose).
 
 Nothing is uploaded anywhere unless you attach it yourself.
@@ -191,13 +195,25 @@ Minibee is written to follow the [Third Party Viewer Policy](https://secondlife.
 <details>
 <summary><strong>Which platforms are supported?</strong></summary>
 
-Desktop (Windows, Linux, macOS) and Android as a sideloadable package. What each build provides is listed on the [Releases](https://github.com/PanteraPolnocy/Minibee-Viewer/releases/latest) page.
+Desktop (Windows, Linux, macOS) and Android. Android comes two ways: from [Google Play](https://play.google.com/store/apps/details?id=com.pantera.minibee_viewer), or as a sideloadable APK from the release page. On Windows, `winget install Minibee.Viewer` works too. What each build provides is listed on the [Releases](https://github.com/PanteraPolnocy/Minibee-Viewer/releases/latest) page.
 </details>
 
 <details>
-<summary><strong>Does it work on OpenSim?</strong></summary>
+<summary><strong>What is different about the Google Play edition?</strong></summary>
 
-Yes, on grids that speak the same protocol. A few conveniences differ - some grids expect a single-word username at login, which Minibee handles.
+One thing: it has no in-app L$ purchase. Google Play requires virtual-currency purchases to go through its own billing system, which the Linden Dollar exchange does not use, so that edition is built without the Buy L$ flow. Spending your balance works normally. The sideload APK and the desktop builds keep the purchase.
+</details>
+
+<details>
+<summary><strong>Why can't I find Adult-rated places in search?</strong></summary>
+
+Search results and the Destination Guide show General and Moderate ratings by default; Adult is shown only if you choose it under **Bee → Settings → Search** (the first login asks once). What your account may see at all is still decided by the grid, exactly as in any other viewer.
+</details>
+
+<details>
+<summary><strong>Does it work on OpenSim or other grids?</strong></summary>
+
+No. Minibee logs into Second Life only (the main grid and the beta grid).
 </details>
 
 <details>
@@ -234,6 +250,7 @@ Useful if you're new to Second Life, or new to reading viewer code.
 | **EventQueue** | A long-poll HTTPS channel the simulator uses to push events that don't travel over UDP. |
 | **Coarse location** | Low-resolution positions of nearby avatars, roughly metre-accurate. What powers the radar. |
 | **L$** | Linden Dollars, the in-world currency. |
+| **Maturity rating** | Second Life's content ratings for regions, places and listings: General, Moderate, Adult. |
 | **TPV** | Third-party viewer - any client not published by Linden Lab, Minibee included. |
 
 ---
@@ -241,7 +258,8 @@ Useful if you're new to Second Life, or new to reading viewer code.
 ## Further reading
 
 - [Second Life](https://secondlife.com) · [Grid status](https://status.secondlifegrid.net/) · [Second Life Wiki](https://wiki.secondlife.com/)
-- [Third Party Viewer Policy](https://secondlife.com/corporate/third-party-viewers)
+- [Third Party Viewer Policy](https://secondlife.com/corporate/third-party-viewers) · [Community Standards](https://www.lindenlab.com/legal/community-standards)
+- [Minibee on Google Play](https://play.google.com/store/apps/details?id=com.pantera.minibee_viewer)
 - [Tauri](https://tauri.app/) · [Rust](https://www.rust-lang.org/)
 
 ---
